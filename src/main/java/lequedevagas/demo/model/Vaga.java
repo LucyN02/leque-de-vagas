@@ -1,30 +1,41 @@
 package lequedevagas.demo.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDate;
 
+@Entity
 public class Vaga {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 120)
     private String titulo;
+
+    @Column(length = 1000)
     private String descricao;
+
+    @Column(nullable = false)
     private String area;
+
+    @Column(nullable = false)
     private String senioridade;
+
     private String local;
-    private Boolean aceitaIniciante;
+
+    private boolean aceitaIniciante;
+
+    @Column(nullable = false)
     private Long empresaId;
+
     private LocalDate publicadaEm;
 
-    public Vaga(String titulo, String descricao, String area, String senioridade, String local, Boolean aceitaIniciante, Long empresaId) {
-        this.titulo = titulo;
-        this.descricao = descricao;
-        this.area = area;
-        this.senioridade = senioridade;
-        this.local = local;
-        this.aceitaIniciante = aceitaIniciante;
-        this.empresaId = empresaId;
-    }
+    protected Vaga() {}
 
-    public Vaga(Long id, String titulo, String descricao, String area, String senioridade, String local, Boolean aceitaIniciante, Long empresaId, LocalDate publicadaEm) {
-        this.id = id;
+
+    public Vaga(String titulo, String descricao, String area,
+                String senioridade, String local,
+                boolean aceitaIniciante, Long empresaId){
         this.titulo = titulo;
         this.descricao = descricao;
         this.area = area;
@@ -32,7 +43,7 @@ public class Vaga {
         this.local = local;
         this.aceitaIniciante = aceitaIniciante;
         this.empresaId = empresaId;
-        this.publicadaEm = publicadaEm;
+        this.publicadaEm = LocalDate.now();
     }
 
     public Long getId() { return id; }

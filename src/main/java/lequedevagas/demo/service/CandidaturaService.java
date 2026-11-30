@@ -33,7 +33,7 @@ public class CandidaturaService {
                 "Pessoa com ID " + dto.pessoaId() + " nÃ£o encontrada"
             ));
 
-        vagaRepository.buscarPorId(dto.vagaId())
+        vagaRepository.findById(dto.vagaId())
             .orElseThrow(() -> new RecursoNaoEncontradoException(
                 "Vaga com ID " + dto.vagaId() + " nÃ£o encontrada"
             ));
