@@ -27,8 +27,9 @@ public class BuscaEstatisticasController {
     @GetMapping("/vagas/busca")
     public ResponseEntity<List<VagaRespostaDTO>> buscar(
             @RequestParam(required = false) String area,
-            @RequestParam(required = false) String senioridade
+            @RequestParam(required = false) String senioridade,
+            @RequestParam(required = false) Boolean aceitaIniciante
     ) {
-        return ResponseEntity.ok(service.buscarVagas(area, senioridade));
+        return ResponseEntity.ok(service.buscarVagas(area, senioridade, aceitaIniciante));
     }
 }

@@ -2,8 +2,6 @@ package lequedevagas.demo.dto.vaga;
 
 import lequedevagas.demo.model.Vaga;
 
-import java.time.LocalDate;
-
 public record VagaRespostaDTO(
         Long id,
         String titulo,
@@ -11,24 +9,20 @@ public record VagaRespostaDTO(
         String area,
         String senioridade,
         String local,
-        Boolean aceitaIniciante,
-        Long empresaId,
-        LocalDate publicadaEm
-
+        boolean aceitaIniciante,
+        String empresaSlug
 ) {
 
     public static VagaRespostaDTO fromModel(Vaga vaga) {
-
         return new VagaRespostaDTO(
-                vaga.getId(),
-                vaga.getTitulo(),
-                vaga.getDescricao(),
-                vaga.getArea(),
-                vaga.getSenioridade(),
-                vaga.getLocal(),
-                vaga.getAceitaIniciante(),
-                vaga.getEmpresaId(),
-                vaga.getPublicadaEm()
+                vaga.id(),
+                vaga.titulo(),
+                vaga.descricao(),
+                vaga.area(),
+                vaga.senioridade(),
+                vaga.local(),
+                vaga.aceitaIniciante(),
+                vaga.empresaSlug()
         );
     }
 }

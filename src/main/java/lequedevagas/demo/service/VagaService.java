@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-
 public class VagaService {
 
     private final VagaRepository vagaRepository;
@@ -20,17 +19,15 @@ public class VagaService {
     }
 
     public List<VagaRespostaDTO> listarTodas() {
-        return vagaRepository.listarTodas().stream()
+        return vagaRepository.findAll().stream()
                 .map(VagaRespostaDTO::fromModel)
                 .toList();
     }
 
     public VagaRespostaDTO buscarPorId(Long id) {
-
-        Vaga vaga = vagaRepository.buscarPorId(id)
+        Vaga vaga = vagaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Vaga com ID " + id + " não encontrada"));
         return VagaRespostaDTO.fromModel(vaga);
-
     }
 
     public VagaRespostaDTO criar(VagaRequisicaoDTO dto) {
@@ -40,33 +37,33 @@ public class VagaService {
                 dto.area(),
                 dto.senioridade(),
                 dto.local(),
-                dto.aceitaIniciante(),
-                dto.empresaId()
+                Boolean.TRUE.equals(dto.aceitaIniciante()),
+                dto.empresaSlug()
         );
-
-        return VagaRespostaDTO.fromModel(vagaRepository.salvar(vaga));
+        return VagaRespostaDTO.fromModel(vagaRepository.save(vaga));
     }
 
     public VagaRespostaDTO atualizar(Long id, VagaRequisicaoDTO dto) {
-        Vaga existente = vagaRepository.buscarPorId(id)
+        Vaga existente = vagaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Vaga com ID " + id + " não encontrada"));
 
-        existente.setTitulo(dto.titulo());
-        existente.setDescricao(dto.descricao());
-        existente.setArea(dto.area());
-        existente.setSenioridade(dto.senioridade());
-        existente.setLocal(dto.local());
-        existente.setAceitaIniciante(dto.aceitaIniciante());
-        existente.setEmpresaId(dto.empresaId());
+        existente.trocarDados(
+                dto.titulo(),
+                dto.descricao(),
+                dto.area(),
+                dto.senioridade(),
+                dto.local(),
+                Boolean.TRUE.equals(dto.aceitaIniciante()),
+                dto.empresaSlug()
+        );
 
-        return VagaRespostaDTO.fromModel(vagaRepository.salvar(existente));
+        return VagaRespostaDTO.fromModel(vagaRepository.save(existente));
     }
 
     public void deletar(Long id) {
-
-        vagaRepository.buscarPorId(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Vaga com ID " + id + " não encontrada"));
-        vagaRepository.deletar(id);
+        if (!vagaRepository.existsById(id)) {
+            throw new RecursoNaoEncontradoException("Vaga com ID " + id + " não encontrada");
+        }
+        vagaRepository.deleteById(id);
     }
 }
-
