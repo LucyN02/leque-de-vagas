@@ -15,4 +15,9 @@ public interface VagaRepository extends JpaRepository<Vaga, Long> {
     @Override
     @EntityGraph(attributePaths = {"empresa", "tecnologias"})
     Optional<Vaga> findById(Long id);
+
+    @EntityGraph(attributePaths = {"empresa", "tecnologias"})
+    List<Vaga> findByEmpresaSlugOrderById(String slug);
+
+    long countByEmpresaSlug(String slug);
 }
