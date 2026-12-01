@@ -14,11 +14,9 @@ public record VagaRespostaDTO(
         Boolean aceitaIniciante,
         Long empresaId,
         LocalDate publicadaEm
-
 ) {
 
     public static VagaRespostaDTO fromModel(Vaga vaga) {
-
         return new VagaRespostaDTO(
                 vaga.getId(),
                 vaga.getTitulo(),

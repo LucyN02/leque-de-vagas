@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-
 public class VagaService {
 
     private final VagaRepository vagaRepository;
@@ -20,17 +19,15 @@ public class VagaService {
     }
 
     public List<VagaRespostaDTO> listarTodas() {
-        return vagaRepository.listarTodas().stream()
+        return vagaRepository.findAll().stream()
                 .map(VagaRespostaDTO::fromModel)
                 .toList();
     }
 
     public VagaRespostaDTO buscarPorId(Long id) {
-
-        Vaga vaga = vagaRepository.buscarPorId(id)
+        Vaga vaga = vagaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Vaga com ID " + id + " não encontrada"));
         return VagaRespostaDTO.fromModel(vaga);
-
     }
 
     public VagaRespostaDTO criar(VagaRequisicaoDTO dto) {
@@ -44,11 +41,11 @@ public class VagaService {
                 dto.empresaId()
         );
 
-        return VagaRespostaDTO.fromModel(vagaRepository.salvar(vaga));
+        return VagaRespostaDTO.fromModel(vagaRepository.save(vaga));
     }
 
     public VagaRespostaDTO atualizar(Long id, VagaRequisicaoDTO dto) {
-        Vaga existente = vagaRepository.buscarPorId(id)
+        Vaga existente = vagaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Vaga com ID " + id + " não encontrada"));
 
         existente.setTitulo(dto.titulo());
@@ -59,14 +56,12 @@ public class VagaService {
         existente.setAceitaIniciante(dto.aceitaIniciante());
         existente.setEmpresaId(dto.empresaId());
 
-        return VagaRespostaDTO.fromModel(vagaRepository.salvar(existente));
+        return VagaRespostaDTO.fromModel(vagaRepository.save(existente));
     }
 
     public void deletar(Long id) {
-
-        vagaRepository.buscarPorId(id)
+        vagaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Vaga com ID " + id + " não encontrada"));
-        vagaRepository.deletar(id);
+        vagaRepository.deleteById(id);
     }
 }
-

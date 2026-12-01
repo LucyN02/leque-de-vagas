@@ -1,7 +1,6 @@
 package lequedevagas.demo.dto.vaga;
 
 import jakarta.validation.constraints.NotBlank;
-
 import jakarta.validation.constraints.NotNull;
 
 public record VagaRequisicaoDTO(
@@ -12,11 +11,4 @@ public record VagaRequisicaoDTO(
         @NotBlank(message = "Local é obrigatório") String local,
         @NotNull(message = "Informe se aceita iniciante") Boolean aceitaIniciante,
         @NotNull(message = "Empresa ID é obrigatório") Long empresaId
-
 ) {}
-
-
-
-
-
-

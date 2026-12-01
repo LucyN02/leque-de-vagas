@@ -1,0 +1,25 @@
+# =============================================================================
+# Frente 1 · vagas
+# =============================================================================
+
+### as 12 vagas — 200
+GET http://localhost:8080/vagas
+
+### uma vaga — 200, com "id": 1
+GET http://localhost:8080/vagas/1
+
+# =============================================================================
+# Frente 4 · busca e números
+# =============================================================================
+
+### busca por área — 200 com 3 vagas (no log: um select SEM where)
+GET http://localhost:8080/vagas/busca?area=Dados
+
+### busca com dois filtros — 200
+GET http://localhost:8080/vagas/busca?area=Front-end&aceitaIniciante=true
+
+### busca sem resultado — 200 com [] (procurou, e o resultado é zero)
+GET http://localhost:8080/vagas/busca?area=Design
+
+### os números do catálogo — 200, as contagens somando 12
+GET http://localhost:8080/estatisticas

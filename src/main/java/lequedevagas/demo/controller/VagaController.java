@@ -49,4 +49,3 @@ public class VagaController {
         return ResponseEntity.noContent().build();
     }
 }
-

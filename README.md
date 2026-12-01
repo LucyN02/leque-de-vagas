@@ -2,13 +2,52 @@
 
 Este projeto é uma API REST em Java com Spring Boot para gerenciar vagas de emprego.
 
+## 👥 Divisão das Frentes de Trabalho
+
+| Frente | Responsável         | Módulo               | Branch Existente | Endpoints |
+| :--- |:--------------------|:---------------------| :--- | :--- |
+| **Frente 1** | Luciana Neves       | Gestão de Vagas      | `feature/frente-1-vaga` | `GET /vagas`, `GET /vagas/{id}`, `POST /vagas`, `PUT /vagas/{id}`, `DELETE /vagas/{id}` |
+| **Frente 2** | Gabriel Mendonça    | Empresas Parceiras   | `feature/frente-2-empresa` | `GET /empresas`, `GET /empresas/{id}`, `POST /empresas` |
+| **Frente 3** | Gabriel Lobão       | Candidaturas         | `feature/frente-3-candidatura` | `POST /pessoas`, `GET /candidaturas`, `POST /candidaturas` |
+| **Frente 4** | Ynara Stanislavovna | Busca & Estatísticas | `feature/frente-4-busca-metricas` | `GET /estatisticas`, `GET /vagas/busca` |
+
 ## Requisitos
 
 - Java 21
 - Maven (opcional, pois o projeto já inclui o wrapper `mvnw`)
 - Git
+- Um projeto no [Supabase](https://supabase.com/dashboard) (PostgreSQL)
 
 > Observação: o projeto está configurado com `java.version=21` no arquivo `pom.xml`, então a aplicação precisa ser executada com JDK 21.
+
+## O banco
+
+Cada pessoa usa o próprio PostgreSQL no Supabase. A senha não vai para o GitHub: ela mora no `.env`.
+
+1. Crie uma conta em [supabase.com/dashboard](https://supabase.com/dashboard) com o GitHub.
+2. **New project**. Nome: `lequedevagas`. Região: **South America (São Paulo)**.
+3. Em **Database Password**, gere uma senha e copie agora: o Supabase não mostra de novo.
+4. Depois que o projeto subir, no topo clique em **Connect**. Escolha o **Session pooler** (não a conexão direta) e anote host, port, database e user.
+5. Copie o `.env.example` para `.env` na raiz do projeto (ao lado do `pom.xml`) e preencha:
+
+```properties
+DB_URL=jdbc:postgresql://HOST:5432/postgres
+DB_USER=postgres.SEU-PROJETO
+DB_PASSWORD=a-senha-do-banco
+```
+
+A `DB_URL` junta host, porta e database no formato `jdbc:postgresql://HOST:PORT/DATABASE`. Use o Session pooler: a conexão direta do plano grátis pede IPv6 e falha em muita rede de casa e de faculdade.
+
+O `ddl-auto` da equipe é `update`: cria a tabela e a coluna que faltam, e nunca apaga nada, para o dado continuar de uma subida para a outra.
+
+### Medição da busca (frente 4)
+
+A busca e as estatísticas chamam `findAll()`. O banco manda a tabela inteira; o Java filtra depois. O conserto é a aula 08.
+
+| Chamada | Selects | Com where? | Vieram do banco | Voltaram |
+| --- | --- | --- | --- | --- |
+| `/vagas/busca?area=Dados` | 1 | não | 12 | 3 |
+| `/estatisticas` | 1 | não | 12 | 4 números |
 
 ## 1) Instalando o Java 21
 
@@ -42,7 +81,7 @@ openjdk version "21.x"
 
 Você pode instalar com SDKMAN, apt, ou diretamente pelo pacote do seu sistema.
 
-Exemplo com SDKMAN:
+Exemplo com SDKMAN: 
 
 ```bash
 sdk install java 21.0.x-tem
