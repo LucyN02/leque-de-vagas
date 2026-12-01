@@ -4,12 +4,11 @@ import jakarta.validation.Valid;
 import lequedevagas.demo.dto.pessoa.PessoaRequisicaoDTO;
 import lequedevagas.demo.dto.pessoa.PessoaRespostaDTO;
 import lequedevagas.demo.service.PessoaService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/pessoas")
@@ -20,8 +19,31 @@ public class PessoaController {
         this.pessoaService = pessoaService;
     }
 
+    @GetMapping
+    public ResponseEntity<List<PessoaRespostaDTO>> listar() {
+        return ResponseEntity.ok(pessoaService.listar());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PessoaRespostaDTO> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(pessoaService.buscarPorId(id));
+    }
+
     @PostMapping
     public ResponseEntity<PessoaRespostaDTO> criar(@RequestBody @Valid PessoaRequisicaoDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(pessoaService.criar(dto));
+        PessoaRespostaDTO criada = pessoaService.criar(dto);
+        return ResponseEntity.created(URI.create("/pessoas/" + criada.id())).body(criada);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PessoaRespostaDTO> atualizar(@PathVariable Long id,
+                                                       @RequestBody @Valid PessoaRequisicaoDTO dto) {
+        return ResponseEntity.ok(pessoaService.atualizar(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> apagar(@PathVariable Long id) {
+        pessoaService.apagar(id);
+        return ResponseEntity.noContent().build();
     }
 }

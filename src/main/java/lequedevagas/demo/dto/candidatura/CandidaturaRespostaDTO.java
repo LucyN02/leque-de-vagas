@@ -5,18 +5,18 @@ import java.time.LocalDateTime;
 
 public record CandidaturaRespostaDTO(
     Long id,
-    Long pessoaId,
     Long vagaId,
-    String situacao,
-    LocalDateTime enviadaEm
+    String vagaTitulo,
+    String empresaSlug,
+    LocalDateTime criadaEm
 ) {
     public static CandidaturaRespostaDTO fromModel(Candidatura candidatura) {
         return new CandidaturaRespostaDTO(
-            candidatura.getId(),
-            candidatura.getPessoaId(),
-            candidatura.getVagaId(),
-            candidatura.getSituacao(),
-            candidatura.getEnviadaEm()
+            candidatura.id(),
+            candidatura.vaga().getId(),
+            candidatura.vaga().getTitulo(),
+            candidatura.vaga().getEmpresa().getSlug(),
+            candidatura.criadaEm()
         );
     }
 }

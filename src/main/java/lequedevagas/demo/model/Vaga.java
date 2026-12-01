@@ -1,6 +1,8 @@
 package lequedevagas.demo.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
+
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
@@ -32,7 +34,10 @@ public class Vaga {
     @JoinColumn(name = "empresa_id", nullable = false)
     private Empresa empresa;
 
+    // @BatchSize: na listagem paginada, as tecnologias de todas as vagas da página
+    // são carregadas num único select extra (evita N+1 sem paginar em memória).
     @ManyToMany
+    @BatchSize(size = 20)
     @JoinTable(
             name = "vaga_tecnologia",
             joinColumns = @JoinColumn(name = "vaga_id"),

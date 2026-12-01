@@ -1,40 +1,40 @@
 package lequedevagas.demo.model;
 
+import jakarta.persistence.*;
+
+@Entity
 public class Pessoa {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false)
     private String nome;
+
+    @Column(nullable = false, unique = true)
     private String email;
-    private String telefone;
-    private String cidade;
+
     private String areaInteresse;
 
-    public Pessoa(String nome, String email, String telefone, String cidade, String areaInteresse) {
-        this.nome = nome;
-        this.email = email;
-        this.telefone = telefone;
-        this.cidade = cidade;
-        this.areaInteresse = areaInteresse;
+    private String senioridade;
+
+    protected Pessoa() { }
+
+    public Pessoa(String nome, String email, String area, String senioridade) {
+        trocarDados(nome, email, area, senioridade);
     }
 
-    public Pessoa(Long id, String nome, String email, String telefone, String cidade, String areaInteresse) {
-        this.id = id;
+    public void trocarDados(String nome, String email, String area, String senioridade) {
         this.nome = nome;
         this.email = email;
-        this.telefone = telefone;
-        this.cidade = cidade;
-        this.areaInteresse = areaInteresse;
+        this.areaInteresse = area;
+        this.senioridade = senioridade;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getNome() { return nome; }
-    public void setNome(String nome) { this.nome = nome; }
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-    public String getTelefone() { return telefone; }
-    public void setTelefone(String telefone) { this.telefone = telefone; }
-    public String getCidade() { return cidade; }
-    public void setCidade(String cidade) { this.cidade = cidade; }
-    public String getAreaInteresse() { return areaInteresse; }
-    public void setAreaInteresse(String areaInteresse) { this.areaInteresse = areaInteresse; }
+    public Long id() { return id; }
+    public String nome() { return nome; }
+    public String email() { return email; }
+    public String area() { return areaInteresse; }
+    public String senioridade() { return senioridade; }
 }

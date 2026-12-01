@@ -9,5 +9,8 @@ import java.util.Optional;
 public interface EmpresaRepository extends JpaRepository<Empresa, Long> {
     Optional<Empresa> findBySlug(String slug);
 
+    boolean existsBySlug(String slug);
+
+    // "Containing" vira um "like %nome%" no SQL.
     List<Empresa> findByNomeContainingIgnoreCaseOrderByNome(String nome);
 }
