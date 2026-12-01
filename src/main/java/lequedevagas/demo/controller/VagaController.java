@@ -5,11 +5,12 @@ import jakarta.validation.Valid;
 import lequedevagas.demo.dto.vaga.VagaRequisicaoDTO;
 import lequedevagas.demo.dto.vaga.VagaRespostaDTO;
 import lequedevagas.demo.service.VagaService;
+import org.springframework.http.HttpStatus;
+
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -34,7 +35,7 @@ public class VagaController {
     @PostMapping
     public ResponseEntity<VagaRespostaDTO> criar(@RequestBody @Valid VagaRequisicaoDTO dto) {
         VagaRespostaDTO criada = vagaService.criar(dto);
-        return ResponseEntity.created(URI.create("/vagas/" + criada.id())).body(criada);
+        return ResponseEntity.status(HttpStatus.CREATED).body(criada);
     }
 
     @PutMapping("/{id}")
@@ -48,4 +49,3 @@ public class VagaController {
         return ResponseEntity.noContent().build();
     }
 }
-

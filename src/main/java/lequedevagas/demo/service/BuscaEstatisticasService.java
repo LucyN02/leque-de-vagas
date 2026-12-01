@@ -28,13 +28,13 @@ public class BuscaEstatisticasService {
     public EstatisticaRespostaDTO calcularEstatisticas() {
         List<Vaga> todas = vagaRepository.findAll();
         Map<String, Long> porArea = todas.stream()
-                .collect(Collectors.groupingBy(Vaga::area, LinkedHashMap::new, Collectors.counting()));
+                .collect(Collectors.groupingBy(Vaga::getArea, LinkedHashMap::new, Collectors.counting()));
         Map<String, Long> porSenioridade = todas.stream()
-                .collect(Collectors.groupingBy(Vaga::senioridade, LinkedHashMap::new, Collectors.counting()));
+                .collect(Collectors.groupingBy(Vaga::getSenioridade, LinkedHashMap::new, Collectors.counting()));
 
         return new EstatisticaRespostaDTO(
                 todas.size(),
-                todas.stream().filter(Vaga::aceitaIniciante).count(),
+                todas.stream().filter(v -> Boolean.TRUE.equals(v.getAceitaIniciante())).count(),
                 porArea,
                 porSenioridade
         );
@@ -42,9 +42,9 @@ public class BuscaEstatisticasService {
 
     public List<VagaRespostaDTO> buscarVagas(String area, String senioridade, Boolean aceitaIniciante) {
         return vagaRepository.findAll().stream()
-                .filter(v -> area == null || v.area().equalsIgnoreCase(area))
-                .filter(v -> senioridade == null || v.senioridade().equalsIgnoreCase(senioridade))
-                .filter(v -> aceitaIniciante == null || v.aceitaIniciante() == aceitaIniciante)
+                .filter(v -> area == null || v.getArea().equalsIgnoreCase(area))
+                .filter(v -> senioridade == null || v.getSenioridade().equalsIgnoreCase(senioridade))
+                .filter(v -> aceitaIniciante == null || aceitaIniciante.equals(v.getAceitaIniciante()))
                 .map(VagaRespostaDTO::fromModel)
                 .toList();
     }

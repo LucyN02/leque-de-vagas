@@ -37,9 +37,10 @@ public class VagaService {
                 dto.area(),
                 dto.senioridade(),
                 dto.local(),
-                Boolean.TRUE.equals(dto.aceitaIniciante()),
-                dto.empresaSlug()
+                dto.aceitaIniciante(),
+                dto.empresaId()
         );
+
         return VagaRespostaDTO.fromModel(vagaRepository.save(vaga));
     }
 
@@ -47,23 +48,20 @@ public class VagaService {
         Vaga existente = vagaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Vaga com ID " + id + " não encontrada"));
 
-        existente.trocarDados(
-                dto.titulo(),
-                dto.descricao(),
-                dto.area(),
-                dto.senioridade(),
-                dto.local(),
-                Boolean.TRUE.equals(dto.aceitaIniciante()),
-                dto.empresaSlug()
-        );
+        existente.setTitulo(dto.titulo());
+        existente.setDescricao(dto.descricao());
+        existente.setArea(dto.area());
+        existente.setSenioridade(dto.senioridade());
+        existente.setLocal(dto.local());
+        existente.setAceitaIniciante(dto.aceitaIniciante());
+        existente.setEmpresaId(dto.empresaId());
 
         return VagaRespostaDTO.fromModel(vagaRepository.save(existente));
     }
 
     public void deletar(Long id) {
-        if (!vagaRepository.existsById(id)) {
-            throw new RecursoNaoEncontradoException("Vaga com ID " + id + " não encontrada");
-        }
+        vagaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Vaga com ID " + id + " não encontrada"));
         vagaRepository.deleteById(id);
     }
 }

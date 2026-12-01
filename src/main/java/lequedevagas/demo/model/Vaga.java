@@ -1,24 +1,10 @@
 package lequedevagas.demo.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import java.time.LocalDate;
 
-/**
- * Frente 1 · a vaga, uma linha da tabela VAGA.
- *
- * Não é record: a JPA cria o objeto vazio e preenche os campos depois, e um
- * record não tem construtor sem argumentos nem campo que dê para preencher.
- *
- * Os métodos de leitura têm o nome do record antigo (titulo(), e não
- * getTitulo()). A JPA lê direto dos campos, porque o @Id está num campo, e o
- * Jackson nunca vê esta classe: quem sai pela API é o VagaRespostaDTO.
- */
 @Entity
 public class Vaga {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -39,34 +25,42 @@ public class Vaga {
 
     private boolean aceitaIniciante;
 
-    // Um texto solto, por enquanto. Na aula 07 vira @ManyToOne Empresa.
     @Column(nullable = false)
-    private String empresaSlug;
+    private Long empresaId;
 
-    protected Vaga() { }
+    private LocalDate publicadaEm;
 
-    public Vaga(String titulo, String descricao, String area, String senioridade,
-                String local, boolean aceitaIniciante, String empresaSlug) {
-        trocarDados(titulo, descricao, area, senioridade, local, aceitaIniciante, empresaSlug);
-    }
+    protected Vaga() {}
 
-    public void trocarDados(String titulo, String descricao, String area, String senioridade,
-                            String local, boolean aceitaIniciante, String empresaSlug) {
+    public Vaga(String titulo, String descricao, String area,
+                String senioridade, String local,
+                boolean aceitaIniciante, Long empresaId){
         this.titulo = titulo;
         this.descricao = descricao;
         this.area = area;
         this.senioridade = senioridade;
         this.local = local;
         this.aceitaIniciante = aceitaIniciante;
-        this.empresaSlug = empresaSlug;
+        this.empresaId = empresaId;
+        this.publicadaEm = LocalDate.now();
     }
 
-    public Long id() { return id; }
-    public String titulo() { return titulo; }
-    public String descricao() { return descricao; }
-    public String area() { return area; }
-    public String senioridade() { return senioridade; }
-    public String local() { return local; }
-    public boolean aceitaIniciante() { return aceitaIniciante; }
-    public String empresaSlug() { return empresaSlug; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getTitulo() { return titulo; }
+    public void setTitulo(String titulo) { this.titulo = titulo; }
+    public String getDescricao() { return descricao; }
+    public void setDescricao(String descricao) { this.descricao = descricao; }
+    public String getArea() { return area; }
+    public void setArea(String area) { this.area = area; }
+    public String getSenioridade() { return senioridade; }
+    public void setSenioridade(String senioridade) { this.senioridade = senioridade; }
+    public String getLocal() { return local; }
+    public void setLocal(String local) { this.local = local; }
+    public Boolean getAceitaIniciante() { return aceitaIniciante; }
+    public void setAceitaIniciante(Boolean aceitaIniciante) { this.aceitaIniciante = aceitaIniciante; }
+    public Long getEmpresaId() { return empresaId; }
+    public void setEmpresaId(Long empresaId) { this.empresaId = empresaId; }
+    public LocalDate getPublicadaEm() { return publicadaEm; }
+    public void setPublicadaEm(LocalDate publicadaEm) { this.publicadaEm = publicadaEm; }
 }
