@@ -42,4 +42,15 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
     }
+
+    @ExceptionHandler(CampoInvalidoException.class)
+    public ResponseEntity<ErroRespostaDTO> tratarCampoInvalido(CampoInvalidoException ex) {
+        ErroRespostaDTO erro = new ErroRespostaDTO(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Dados inválidos",
+                List.of(ex.getCampo() + ": " + ex.getMessage())
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
+    }
 }

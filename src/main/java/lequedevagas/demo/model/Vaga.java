@@ -1,56 +1,80 @@
 package lequedevagas.demo.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
+@Entity
 public class Vaga {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 120)
     private String titulo;
+
+    @Column(length = 1000)
     private String descricao;
+
+    @Column(nullable = false)
     private String area;
+
+    @Column(nullable = false)
     private String senioridade;
+
     private String local;
-    private Boolean aceitaIniciante;
-    private Long empresaId;
+
+    private boolean aceitaIniciante;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "empresa_id", nullable = false)
+    private Empresa empresa;
+
+    @ManyToMany
+    @JoinTable(
+            name = "vaga_tecnologia",
+            joinColumns = @JoinColumn(name = "vaga_id"),
+            inverseJoinColumns = @JoinColumn(name = "tecnologia_id")
+    )
+    private Set<Tecnologia> tecnologias = new HashSet<>();
+
     private LocalDate publicadaEm;
 
-    public Vaga(String titulo, String descricao, String area, String senioridade, String local, Boolean aceitaIniciante, Long empresaId) {
-        this.titulo = titulo;
-        this.descricao = descricao;
-        this.area = area;
-        this.senioridade = senioridade;
-        this.local = local;
-        this.aceitaIniciante = aceitaIniciante;
-        this.empresaId = empresaId;
+    protected Vaga() {}
+
+    public Vaga(String titulo, String descricao, String area, String senioridade,
+                String local, boolean aceitaIniciante, Empresa empresa) {
+        atualizarDados(
+                titulo, descricao, area, senioridade, local, aceitaIniciante, empresa);
+        this.publicadaEm = LocalDate.now();
     }
 
-    public Vaga(Long id, String titulo, String descricao, String area, String senioridade, String local, Boolean aceitaIniciante, Long empresaId, LocalDate publicadaEm) {
-        this.id = id;
+    public void atualizarDados(String titulo, String descricao, String area, String senioridade,
+                               String local, boolean aceitaIniciante, Empresa empresa) {
         this.titulo = titulo;
         this.descricao = descricao;
         this.area = area;
         this.senioridade = senioridade;
         this.local = local;
         this.aceitaIniciante = aceitaIniciante;
-        this.empresaId = empresaId;
-        this.publicadaEm = publicadaEm;
+        this.empresa = empresa;
+    }
+
+    public void atualizarTecnologias(Set<Tecnologia> novas) {
+        tecnologias.clear();
+        tecnologias.addAll(novas);
     }
 
     public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
     public String getTitulo() { return titulo; }
-    public void setTitulo(String titulo) { this.titulo = titulo; }
     public String getDescricao() { return descricao; }
-    public void setDescricao(String descricao) { this.descricao = descricao; }
     public String getArea() { return area; }
-    public void setArea(String area) { this.area = area; }
     public String getSenioridade() { return senioridade; }
-    public void setSenioridade(String senioridade) { this.senioridade = senioridade; }
     public String getLocal() { return local; }
-    public void setLocal(String local) { this.local = local; }
-    public Boolean getAceitaIniciante() { return aceitaIniciante; }
-    public void setAceitaIniciante(Boolean aceitaIniciante) { this.aceitaIniciante = aceitaIniciante; }
-    public Long getEmpresaId() { return empresaId; }
-    public void setEmpresaId(Long empresaId) { this.empresaId = empresaId; }
+    public boolean isAceitaIniciante() { return aceitaIniciante; }
+    public Empresa getEmpresa() { return empresa; }
+    public Set<Tecnologia> getTecnologias() { return Set.copyOf(tecnologias); }
     public LocalDate getPublicadaEm() { return publicadaEm; }
-    public void setPublicadaEm(LocalDate publicadaEm) { this.publicadaEm = publicadaEm; }
 }

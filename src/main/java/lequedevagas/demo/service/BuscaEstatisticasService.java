@@ -27,7 +27,7 @@ public class BuscaEstatisticasService {
     }
 
     public EstatisticaRespostaDTO calcularEstatisticas() {
-        var vagas = vagaRepository.listarTodas();
+        var vagas = vagaRepository.findAll();
         int totalEmpresas = empresaRepository.listarTodas().size();
         int totalCandidaturas = candidaturaRepository.listarTodas().size();
         long aceitaIniciante = vagas.stream().filter(v -> Boolean.TRUE.equals(v.getAceitaIniciante())).count();
@@ -41,7 +41,7 @@ public class BuscaEstatisticasService {
     }
 
     public List<VagaRespostaDTO> buscarVagas(String area, String senioridade) {
-        return vagaRepository.listarTodas().stream()
+        return vagaRepository.findAll().stream()
                 .filter(v -> area == null || v.getArea().equalsIgnoreCase(area))
                 .filter(v -> senioridade == null || v.getSenioridade().equalsIgnoreCase(senioridade))
                 .map(VagaRespostaDTO::fromModel)
