@@ -1,8 +1,9 @@
 package lequedevagas.demo.dto.vaga;
 
+import lequedevagas.demo.model.Tecnologia;
 import lequedevagas.demo.model.Vaga;
-
 import java.time.LocalDate;
+import java.util.List;
 
 public record VagaRespostaDTO(
         Long id,
@@ -12,13 +13,11 @@ public record VagaRespostaDTO(
         String senioridade,
         String local,
         Boolean aceitaIniciante,
-        Long empresaId,
+        String empresaSlug,
+        List<String> tecnologias,
         LocalDate publicadaEm
-
 ) {
-
     public static VagaRespostaDTO fromModel(Vaga vaga) {
-
         return new VagaRespostaDTO(
                 vaga.getId(),
                 vaga.getTitulo(),
@@ -26,8 +25,9 @@ public record VagaRespostaDTO(
                 vaga.getArea(),
                 vaga.getSenioridade(),
                 vaga.getLocal(),
-                vaga.getAceitaIniciante(),
-                vaga.getEmpresaId(),
+                vaga.isAceitaIniciante(),
+                vaga.getEmpresa().getSlug(),
+                vaga.getTecnologias().stream().map(Tecnologia::getNome).sorted().toList(),
                 vaga.getPublicadaEm()
         );
     }
