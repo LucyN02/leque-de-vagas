@@ -28,6 +28,10 @@ public class Empresa {
     protected Empresa() {}
 
     public Empresa(String nome, String slug, String site, String descricao) {
+        atualizarDados(nome, slug, site, descricao);
+    }
+
+    public void atualizarDados(String nome, String slug, String site, String descricao) {
         this.nome = nome;
         this.slug = slug;
         this.site = site;

@@ -1,31 +1,29 @@
 package lequedevagas.demo.repository;
 
 import lequedevagas.demo.model.Candidatura;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.Optional;
 
-@Repository
-public class CandidaturaRepository {
-    private final Map<Long, Candidatura> tabelaCandidaturas = new LinkedHashMap<>();
-    private final AtomicLong geradorId = new AtomicLong(1);
+public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> {
 
-    public Candidatura salvar(Candidatura candidatura) {
-        if (candidatura.getId() == null) {
-            candidatura.setId(geradorId.getAndIncrement());
-            candidatura.setEnviadaEm(LocalDateTime.now());
-            candidatura.setSituacao("RECEBIDA");
-        }
-        tabelaCandidaturas.put(candidatura.getId(), candidatura);
-        return candidatura;
-    }
+    @EntityGraph(attributePaths = {"vaga", "vaga.empresa"})
+    List<Candidatura> findByPessoaIdOrderByCriadaEm(Long pessoaId);
 
-    public List<Candidatura> listarTodas() {
-        return new ArrayList<>(tabelaCandidaturas.values());
-    }
+    Optional<Candidatura> findByIdAndPessoaId(Long id, Long pessoaId);
+
+    boolean existsByPessoaIdAndVagaId(Long pessoaId, Long vagaId);
+
+    @Modifying
+    @Query("delete from Candidatura c where c.pessoa.id = :pessoaId")
+    int apagarTodasCandidaturasDaPessoa(@Param("pessoaId") Long pessoaId);
+
+    @Modifying
+    @Query("delete from Candidatura c where c.vaga.id = :vagaId")
+    int apagarTodasCandidaturasDaVaga(@Param("vagaId") Long vagaId);
 }

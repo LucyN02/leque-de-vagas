@@ -1,162 +1,80 @@
 # Leque de Vagas API
 
-Este projeto é uma API REST em Java com Spring Boot para gerenciar vagas de emprego.
+API REST em Java 21 e Spring Boot 4.1.1 para gerenciar vagas de emprego em tecnologia voltadas a pessoas iniciantes (estágio e júnior), conectada a um banco PostgreSQL no Supabase.
 
-## 👥 Divisão das Frentes de Trabalho
+## A equipe
 
-| Frente | Responsável         | Módulo               | Branch Existente | Endpoints |
-| :--- |:--------------------|:---------------------| :--- | :--- |
-| **Frente 1** | Luciana Neves       | Gestão de Vagas      | `feature/frente-1-vaga` | `GET /vagas`, `GET /vagas/{id}`, `POST /vagas`, `PUT /vagas/{id}`, `DELETE /vagas/{id}` |
-| **Frente 2** | Gabriel Mendonça    | Empresas Parceiras   | `feature/frente-2-empresa` | `GET /empresas`, `GET /empresas/{id}`, `POST /empresas` |
-| **Frente 3** | Gabriel Lobão       | Candidaturas         | `feature/frente-3-candidatura` | `POST /pessoas`, `GET /candidaturas`, `POST /candidaturas` |
-| **Frente 4** | Ynara Stanislavovna | Busca & Estatísticas | `feature/frente-4-busca-metricas` | `GET /estatisticas`, `GET /vagas/busca` |
+| Frente | Responsável | Módulo | Rotas principais |
+| :--- | :--- | :--- | :--- |
+| **Frente 1** | Luciana Neves | Vagas | `GET /vagas`, `GET /vagas/{id}`, `POST /vagas`, `PUT /vagas/{id}`, `DELETE /vagas/{id}` |
+| **Frente 2** | Gabriel Mendonça | Empresas | `GET /empresas`, `GET /empresas/{idOuSlug}`, `GET /empresas/{slug}/vagas`, `POST /empresas`, `PUT /empresas/{idOuSlug}`, `DELETE /empresas/{idOuSlug}` |
+| **Frente 3** | Gabriel Lobão | Pessoas e Candidaturas | `GET /pessoas`, `GET /pessoas/{id}`, `POST /pessoas`, `PUT /pessoas/{id}`, `DELETE /pessoas/{id}`, `GET /pessoas/{pessoaId}/candidaturas`, `POST /pessoas/{pessoaId}/candidaturas`, `POST /pessoas/{pessoaId}/candidaturas/lote`, `DELETE /pessoas/{pessoaId}/candidaturas/{candidaturaId}` |
+| **Frente 4** | Ynara Stanislavovna | Busca e Estatísticas | `GET /vagas/busca`, `GET /estatisticas` |
 
-## Requisitos
+## Como rodar
 
-- Java 21
-- Maven (opcional, pois o projeto já inclui o wrapper `mvnw`)
-- Git
+### Pré-requisitos
+- **JDK 21** instalado e configurado no `PATH` / `JAVA_HOME` (o projeto usa `java.version=21` no `pom.xml`).
+- **Maven** é opcional: o repositório já inclui o Maven Wrapper (`mvnw` / `mvnw.cmd`).
+- Um projeto no **Supabase** (banco PostgreSQL vazio).
 
-> Observação: o projeto está configurado com `java.version=21` no arquivo `pom.xml`, então a aplicação precisa ser executada com JDK 21.
+### 1. Configurar o banco no Supabase
+1. Crie um projeto novo no [Supabase](https://supabase.com/).
+2. No painel do projeto, clique em **Connect → Session pooler** e copie os dados de conexão (host, porta `5432`, usuário `postgres.<id-do-projeto>` e senha).
 
-## 1) Instalando o Java 21
-
-### Windows
-
-1. Baixe o JDK 21 da Adoptium / Temurin ou da Oracle:
-   - https://adoptium.net/
-2. Instale o JDK em uma pasta como:
-   - `C:\Program Files\Java\jdk-21`
-3. Abra o Prompt de Comando ou PowerShell e configure as variáveis de ambiente:
-
-```powershell
-setx JAVA_HOME "C:\Program Files\Java\jdk-21"
-setx PATH "%JAVA_HOME%\bin;%PATH%"
-```
-
-4. Feche e abra o terminal novamente.
-5. Verifique se a instalação foi concluída com sucesso:
-
-```powershell
-java -version
-```
-
-Você deve ver algo semelhante a:
-
-```text
-openjdk version "21.x"
-```
-
-### Linux/macOS
-
-Você pode instalar com SDKMAN, apt, ou diretamente pelo pacote do seu sistema.
-
-Exemplo com SDKMAN: 
+### 2. Criar o arquivo `.env`
+Na raiz da pasta `demo/`, copie o arquivo de exemplo e preencha com as credenciais do seu banco:
 
 ```bash
-sdk install java 21.0.x-tem
+cp .env.example .env
 ```
 
-Depois confirme:
+Conteúdo esperado no `.env`:
 
+```properties
+DB_URL=jdbc:postgresql://aws-0-sa-east-1.pooler.supabase.com:5432/postgres
+DB_USER=postgres.SEU-PROJETO
+DB_PASSWORD=sua-senha-gerada
+```
+
+> O `.env` está no `.gitignore` e nunca deve ser commitado.
+
+### 3. Subir a aplicação
+
+No Linux/macOS:
 ```bash
-java -version
-```
-
-## 2) Configurando o ambiente
-
-No Windows, também é possível configurar manualmente no Painel de Controle:
-
-1. Abra "Configurações do Sistema" > "Variáveis de Ambiente"
-2. Em "Variáveis do sistema", clique em "Novo"
-3. Crie a variável:
-   - Nome: `JAVA_HOME`
-   - Valor: `C:\Program Files\Java\jdk-21`
-4. Edite a variável `Path` e adicione:
-   - `%JAVA_HOME%\bin`
-5. Reinicie o terminal.
-
-## 3) Rodando o projeto
-
-Acesse a pasta do projeto:
-
-```bash
-cd demo
-```
-
-### Windows
-
-```powershell
-./mvnw.cmd clean install
-./mvnw.cmd spring-boot:run
-```
-
-### Linux/macOS
-
-```bash
-./mvnw clean install
 ./mvnw spring-boot:run
 ```
 
-## 4) Acessando a aplicação
-
-Quando a aplicação iniciar, o Spring Boot normalmente sobe na porta 8080.
-
-Você pode testar a API em:
-
-```text
-http://localhost:8080/vagas
-```
-
-## 5) Troubleshooting
-
-### Erro: "JAVA_HOME is not defined"
-
-Significa que a variável de ambiente do Java não foi configurada corretamente.
-
-Verifique:
-
+No Windows (PowerShell ou Prompt de Comando):
 ```powershell
-echo %JAVA_HOME%
+.\mvnw.cmd spring-boot:run
 ```
 
-Se o valor estiver vazio, configure novamente conforme o passo anterior.
+Na primeira subida num banco vazio, o Hibernate cria as tabelas (`ddl-auto=update`) e o Spring carrega os dados iniciais de `src/main/resources/dados/` (`empresas.sql`, `vagas.sql`, `tecnologias.sql`, `pessoas.sql` e `candidaturas.sql`) automaticamente. A API sobe em `http://localhost:8080`.
 
-### Erro: versão do Java incompatível
+### 4. Testar as rotas
+Abra o arquivo [`requisicoes.http`](requisicoes.http) (no IntelliJ IDEA ou com a extensão *REST Client* no VS Code) e execute os pedidos de cima para baixo. Cada título traz o status HTTP esperado.
 
-Se o projeto mostrar erros de compatibilidade, confirme se a versão instalada é a 21:
+## Mudanças de contrato
 
-```powershell
-java -version
-```
+- **`GET /vagas` paginado**: deixou de devolver uma lista direta (`[...]`) e passou a devolver um objeto de página (`PaginaDTO`) com os campos `conteudo`, `pagina`, `tamanho`, `totalDeElementos` e `totalDePaginas`.
+  - Aceita `?page=0&size=10&sort=campo,asc|desc`.
+  - O tamanho da página tem teto de **20** itens (valores maiores são limitados automaticamente).
+  - Ordenar por um campo que não existe responde **400 Bad Request**.
+- **Empresas por `slug` ou `id`**: as rotas `/empresas/{idOuSlug}` aceitam tanto o slug (ex.: `/empresas/aurora-tech`) quanto o id numérico, e `GET /empresas?nome=...` filtra por parte do nome sem diferenciar maiúsculas e minúsculas.
+- **Candidaturas sob pessoa**: as rotas ficam em `/pessoas/{pessoaId}/candidaturas`, incluindo o envio em lote em `POST /pessoas/{pessoaId}/candidaturas/lote` (até 10 vagas por vez).
+- **Erros em Problem Details (RFC 9457)**: todas as respostas de erro (`400`, `404`, `409`, `415`, etc.) seguem o padrão `ProblemDetail` (`title`, `status`, `detail`, `instance` e, em erros de validação, `erros`).
 
-### Erro ao executar `mvnw`
+## Decisões da equipe
 
-No Windows, use:
-
-```powershell
-./mvnw.cmd
-```
-
-No Linux/macOS:
-
-```bash
-./mvnw
-```
-
-## 6) Dicas adicionais
-
-- Se usar IntelliJ IDEA ou VS Code, é recomendado selecionar o JDK 21 como SDK do projeto.
-- Para compilar sem rodar a aplicação:
-
-```bash
-./mvnw clean package
-```
-
-- Para rodar a aplicação diretamente após o build:
-
-```bash
-java -jar target/demo-0.0.1-SNAPSHOT.jar
-```
-
-Se quiser, também posso criar uma versão do README com instruções específicas para Windows, Linux e IntelliJ/VS Code.
+- **Três camadas e DTOs em `record`**: cada frente separa `Controller`, `Service` e `Repository`, usando injeção pelo construtor. Nenhuma entidade JPA entra ou sai diretamente da API — toda entrada e saída passa por DTOs imutáveis (`record`) com validação Bean Validation.
+- **Tratamento centralizado de erros**: `GlobalExceptionHandler` estende `ResponseEntityExceptionHandler` para garantir que tanto as exceções de negócio quanto os erros do próprio Spring saiam no formato Problem Details, sem vazar erro `500` para pedidos inválidos ou conflitos (`409`).
+- **Desempenho de consultas sem N+1**:
+  - Na listagem paginada de vagas, usamos `@EntityGraph(attributePaths = {"empresa"})` com `@BatchSize(size = 20)` nas tecnologias, evitando tanto o problema N+1 quanto a paginação em memória pelo Hibernate.
+  - Em `/empresas/{slug}/vagas`, a consulta é feita em 2 selects (empresa + vagas com `empresa` e `tecnologias` no join).
+  - Em `/vagas/busca`, todos os filtros opcionais vão no `where` de um único select JPQL com `cast(:param as String)` para compatibilidade com parâmetros `null` no PostgreSQL.
+  - Em `/estatisticas`, todas as contagens e agrupamentos (`count`, `group by`) são executados direto no banco.
+- **Dirty checking no `PUT`**: as operações de atualização alteram a entidade gerenciada dentro de uma transação (`@Transactional`) sem chamar `save()`, deixando o Hibernate emitir o `UPDATE` no commit.
+- **Consistência transacional**: o envio de candidaturas em lote valida todas as vagas antes de gravar dentro de `@Transactional` (tudo ou nada). Ao apagar uma pessoa (`DELETE /pessoas/{id}`), suas candidaturas são removidas juntas na mesma transação; ao tentar apagar uma empresa que ainda tem vagas, a API bloqueia com `409 Conflict`.
+- **Carga inicial idempotente**: os scripts SQL em `src/main/resources/dados/` rodam na ordem de dependência (`empresas → vagas → tecnologias → pessoas → candidaturas`) usando `ON CONFLICT DO NOTHING` e `WHERE NOT EXISTS`, permitindo reiniciar a aplicação sem duplicar dados.
