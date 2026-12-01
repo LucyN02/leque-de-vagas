@@ -1,35 +1,43 @@
 package lequedevagas.demo.model;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
+// Uma pessoa só pode se candidatar uma vez a cada vaga:
+// o banco garante isso com a restrição única (pessoa_id, vaga_id).
+@Entity
+@Table(
+        name = "candidatura",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"pessoa_id", "vaga_id"})
+)
 public class Candidatura {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long pessoaId;
-    private Long vagaId;
-    private String situacao;
-    private LocalDateTime enviadaEm;
 
-    public Candidatura(Long pessoaId, Long vagaId) {
-        this.pessoaId = pessoaId;
-        this.vagaId = vagaId;
-    }
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "pessoa_id", nullable = false)
+    private Pessoa pessoa;
 
-    public Candidatura(Long id, Long pessoaId, Long vagaId, String situacao, LocalDateTime enviadaEm) {
-        this.id = id;
-        this.pessoaId = pessoaId;
-        this.vagaId = vagaId;
-        this.situacao = situacao;
-        this.enviadaEm = enviadaEm;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "vaga_id", nullable = false)
+    private Vaga vaga;
+
+    @Column(nullable = false)
+    private LocalDateTime criadaEm;
+
+    protected Candidatura() {}
+
+    public Candidatura(Pessoa pessoa, Vaga vaga) {
+        this.pessoa = pessoa;
+        this.vaga = vaga;
+        this.criadaEm = LocalDateTime.now();
     }
 
     public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public Long getPessoaId() { return pessoaId; }
-    public void setPessoaId(Long pessoaId) { this.pessoaId = pessoaId; }
-    public Long getVagaId() { return vagaId; }
-    public void setVagaId(Long vagaId) { this.vagaId = vagaId; }
-    public String getSituacao() { return situacao; }
-    public void setSituacao(String situacao) { this.situacao = situacao; }
-    public LocalDateTime getEnviadaEm() { return enviadaEm; }
-    public void setEnviadaEm(LocalDateTime enviadaEm) { this.enviadaEm = enviadaEm; }
+    public Pessoa getPessoa() { return pessoa; }
+    public Vaga getVaga() { return vaga; }
+    public LocalDateTime getCriadaEm() { return criadaEm; }
 }

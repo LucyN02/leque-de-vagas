@@ -1,0 +1,182 @@
+# =============================================================================
+# Frente 3 · pessoa e candidatura   (cole este bloco dentro do requisicoes.http)
+# Rodar de cima para baixo, num banco vazio. As 3 pessoas (ids 1, 2 e 3) vêm da
+# carga dados/pessoas.sql, e as vagas 1 e 2 vêm da carga dados/vagas.sql.
+# =============================================================================
+
+### frente 3 · listar pessoas — 200, com as 3 da carga
+GET http://localhost:8080/pessoas
+
+### frente 3 · uma pessoa — 200, com "id": 1
+GET http://localhost:8080/pessoas/1
+
+### frente 3 · pessoa que não existe — 404
+GET http://localhost:8080/pessoas/9999
+
+### frente 3 · criar pessoa — 201, com "id": 4
+POST http://localhost:8080/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Diego Lima",
+  "email": "diego@email.com",
+  "area": "Back-end",
+  "senioridade": "Estágio"
+}
+
+### frente 3 · criar pessoa com e-mail repetido — 409
+POST http://localhost:8080/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Diego Outra Vez",
+  "email": "diego@email.com",
+  "area": "Back-end",
+  "senioridade": "Estágio"
+}
+
+### frente 3 · criar pessoa com dados inválidos — 400
+POST http://localhost:8080/pessoas
+Content-Type: application/json
+
+{
+  "nome": "",
+  "email": "isso-nao-e-email",
+  "area": "",
+  "senioridade": ""
+}
+
+### frente 3 · atualizar pessoa — 200
+PUT http://localhost:8080/pessoas/4
+Content-Type: application/json
+
+{
+  "nome": "Diego Lima Souza",
+  "email": "diego@email.com",
+  "area": "Dados",
+  "senioridade": "Júnior"
+}
+
+### frente 3 · atualizar usando o e-mail de outra pessoa — 409
+PUT http://localhost:8080/pessoas/4
+Content-Type: application/json
+
+{
+  "nome": "Diego Lima Souza",
+  "email": "ana@email.com",
+  "area": "Dados",
+  "senioridade": "Júnior"
+}
+
+### frente 3 · atualizar pessoa que não existe — 404
+PUT http://localhost:8080/pessoas/9999
+Content-Type: application/json
+
+{
+  "nome": "Ninguém",
+  "email": "ninguem@email.com",
+  "area": "Dados",
+  "senioridade": "Júnior"
+}
+
+### frente 3 · apagar pessoa sem candidaturas — 204
+DELETE http://localhost:8080/pessoas/4
+
+### frente 3 · apagar pessoa que não existe — 404
+DELETE http://localhost:8080/pessoas/9999
+
+# -----------------------------------------------------------------------------
+# candidaturas
+# -----------------------------------------------------------------------------
+
+### frente 3 · a Ana (1) se candidata à vaga 1 — 201, com "id": 1
+POST http://localhost:8080/pessoas/1/candidaturas
+Content-Type: application/json
+
+{ "vagaId": 1 }
+
+### frente 3 · a mesma candidatura de novo — 409
+POST http://localhost:8080/pessoas/1/candidaturas
+Content-Type: application/json
+
+{ "vagaId": 1 }
+
+### frente 3 · candidatura a uma vaga que não existe — 400
+POST http://localhost:8080/pessoas/1/candidaturas
+Content-Type: application/json
+
+{ "vagaId": 999 }
+
+### frente 3 · candidatura sem vagaId — 400
+POST http://localhost:8080/pessoas/1/candidaturas
+Content-Type: application/json
+
+{}
+
+### frente 3 · candidatura de uma pessoa que não existe — 404
+POST http://localhost:8080/pessoas/9999/candidaturas
+Content-Type: application/json
+
+{ "vagaId": 1 }
+
+### frente 3 · as candidaturas da Ana — 200, com 1
+GET http://localhost:8080/pessoas/1/candidaturas
+
+### frente 3 · candidaturas de pessoa que não existe — 404
+GET http://localhost:8080/pessoas/9999/candidaturas
+
+# -----------------------------------------------------------------------------
+# lote: tudo ou nada
+# -----------------------------------------------------------------------------
+
+### frente 3 · lote com uma vaga que não existe — 400, e nada gravado
+POST http://localhost:8080/pessoas/1/candidaturas/lote
+Content-Type: application/json
+
+{ "vagaIds": [2, 999] }
+
+### frente 3 · lote vazio — 400
+POST http://localhost:8080/pessoas/1/candidaturas/lote
+Content-Type: application/json
+
+{ "vagaIds": [] }
+
+### frente 3 · lote com uma vaga que a Ana já tem (a 1) — 409, e a vaga 2 também NÃO é gravada
+POST http://localhost:8080/pessoas/1/candidaturas/lote
+Content-Type: application/json
+
+{ "vagaIds": [2, 1] }
+
+### frente 3 · a Ana continua com 1 candidatura (prova do "nada gravado") — 200, com 1
+GET http://localhost:8080/pessoas/1/candidaturas
+
+### frente 3 · lote válido — 201, com 1 candidatura nova (vaga 2)
+POST http://localhost:8080/pessoas/1/candidaturas/lote
+Content-Type: application/json
+
+{ "vagaIds": [2] }
+
+### frente 3 · agora a Ana tem 2 — 200, com 2
+GET http://localhost:8080/pessoas/1/candidaturas
+
+### frente 3 · lote de pessoa que não existe — 404
+POST http://localhost:8080/pessoas/9999/candidaturas/lote
+Content-Type: application/json
+
+{ "vagaIds": [1] }
+
+# -----------------------------------------------------------------------------
+# apagar
+# -----------------------------------------------------------------------------
+
+### frente 3 · cancelar a candidatura 1 da Ana — 204
+DELETE http://localhost:8080/pessoas/1/candidaturas/1
+
+### frente 3 · cancelar de novo — 404
+DELETE http://localhost:8080/pessoas/1/candidaturas/1
+
+### frente 3 · apagar a Ana (leva a candidatura que sobrou junto) — 204
+DELETE http://localhost:8080/pessoas/1
+
+### frente 3 · e agora a Ana não existe mais — 404
+GET http://localhost:8080/pessoas/1/candidaturas

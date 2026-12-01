@@ -1,31 +1,31 @@
 package lequedevagas.demo.repository;
 
 import lequedevagas.demo.model.Candidatura;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.Optional;
 
-@Repository
-public class CandidaturaRepository {
-    private final Map<Long, Candidatura> tabelaCandidaturas = new LinkedHashMap<>();
-    private final AtomicLong geradorId = new AtomicLong(1);
+public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> {
 
-    public Candidatura salvar(Candidatura candidatura) {
-        if (candidatura.getId() == null) {
-            candidatura.setId(geradorId.getAndIncrement());
-            candidatura.setEnviadaEm(LocalDateTime.now());
-            candidatura.setSituacao("RECEBIDA");
-        }
-        tabelaCandidaturas.put(candidatura.getId(), candidatura);
-        return candidatura;
-    }
+    List<Candidatura> findByPessoaIdOrderById(Long pessoaId);
 
-    public List<Candidatura> listarTodas() {
-        return new ArrayList<>(tabelaCandidaturas.values());
+    Optional<Candidatura> findByIdAndPessoaId(Long id, Long pessoaId);
+
+    boolean existsByPessoaIdAndVagaId(Long pessoaId, Long vagaId);
+
+    // Um delete só, direto no banco, para todas as candidaturas da pessoa.
+    // @Modifying avisa que esta consulta muda dados.
+    @Modifying
+    @Query("delete from Candidatura c where c.pessoa.id = :pessoaId")
+    int apagarTodasDaPessoa(@Param("pessoaId") Long pessoaId);
+
+    // Ponte para a frente 4: o BuscaEstatisticasService ainda chama este nome.
+    // Quando a frente 4 trocar por count(), este método pode ser apagado.
+    default List<Candidatura> listarTodas() {
+        return findAll();
     }
 }
